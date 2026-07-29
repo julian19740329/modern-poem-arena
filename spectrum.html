@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>現代詩・情感光譜</title>
+<style>
+  :root{
+    --bg:#eef4fd; --panel:#ffffff; --panel2:#f5f9ff; --line:#d2e0f4;
+    --txt:#17253f; --dim:#5f7391;
+    --blue:#1f6feb; --blue-d:#14459c; --ok:#0f8a5f; --bad:#d3455b;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:radial-gradient(120% 90% at 50% 0%,#dbe8fb 0%,var(--bg) 55%);
+       color:var(--txt);font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+       line-height:1.7;padding:18px}
+  .wrap{max-width:900px;margin:0 auto}
+  .hide{display:none !important}
+
+  .top{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  h1{font-size:24px;margin:0;letter-spacing:2px}
+  .sub{color:var(--dim);font-size:13px}
+  .modes{display:flex;gap:8px;align-items:center}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:14px;
+        box-shadow:0 2px 10px rgba(31,111,235,.06)}
+
+  /* 詩作 */
+  .pmeta{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .pmeta b{font-size:20px;color:var(--blue-d)}
+  .pmeta small{color:var(--dim)}
+  .poem{font-size:26px;line-height:2.1;letter-spacing:2px;padding:6px 2px}
+  .poem div{white-space:pre-wrap}
+
+  /* 光譜 */
+  .axis-ends{display:flex;justify-content:space-between;font-size:14px;color:var(--dim);margin-bottom:2px}
+  .axis{display:flex;gap:2px;padding:24px 2px 6px;overflow-x:auto}
+  .tick{flex:1 1 0;min-width:20px;height:74px;position:relative;background:none;border:0;cursor:pointer}
+  .tick::before{content:"";position:absolute;left:50%;top:26px;width:1px;height:16px;background:#b6c8e2;transform:translateX(-50%)}
+  .tick i{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);font-size:12px;color:#8397b4;font-style:normal}
+  .tick:hover::before{background:var(--blue)}
+  .tick.on::after{content:"";position:absolute;left:50%;top:12px;width:30px;height:30px;border-radius:50%;
+                  transform:translateX(-50%);border:4px solid var(--blue);background:#fff}
+  .tick.on.solid::after{background:var(--blue)}
+  .tick.ans::before{background:var(--ok);width:4px;height:34px;top:20px;border-radius:2px}
+  .tick.ans i{color:var(--ok);font-weight:700}
+  .tick.ans em{position:absolute;left:50%;top:-2px;transform:translateX(-50%);font-style:normal;
+               font-size:11px;color:var(--ok);white-space:nowrap}
+  .posTxt{font-size:15px;color:var(--blue-d);font-weight:700;margin:0 0 12px;min-height:26px}
+
+  .seg{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;align-items:center}
+  .seg > label{color:var(--dim);font-size:14px;min-width:66px}
+  .seg button{background:#fff;border:1px solid var(--line);color:var(--txt);border-radius:10px;
+              padding:11px 16px;font-size:15px;cursor:pointer;font-family:inherit}
+  .seg button:hover{border-color:#9fbdea}
+  .seg button.on{border-color:var(--blue);background:#e7f0ff;color:var(--blue-d);font-weight:700}
+  .seg button.right{border-color:var(--ok);background:#e6f6ef;color:#0b6647}
+  .seg button.wrong{border-color:var(--bad);background:#fdecee;color:#a32b3e}
+
+  .btn{background:#fff;border:1px solid var(--line);color:var(--txt);border-radius:11px;
+       padding:11px 18px;font-size:15px;cursor:pointer;font-family:inherit}
+  .btn:hover{border-color:#9fbdea}
+  .btn:active{transform:scale(.97)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.main{background:linear-gradient(90deg,#3b8bff,#1f6feb);border:0;color:#fff;font-weight:800;
+            box-shadow:0 2px 8px rgba(31,111,235,.28)}
+  .btn.ghost{background:transparent}
+  .btn.sm{padding:7px 12px;font-size:13px}
+  .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:6px}
+  .spacer{flex:1}
+
+  .reveal{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
+  .marks{display:flex;gap:16px;flex-wrap:wrap;font-size:15px;margin-bottom:8px}
+  .marks span b{color:var(--txt)}
+  .ok{color:var(--ok)} .bad{color:var(--bad)}
+  .explain{background:var(--panel2);border-left:4px solid var(--blue);border-radius:0 10px 10px 0;
+           padding:12px 14px;font-size:16px;color:#22334f}
+  .askline{font-size:15px;color:var(--blue-d);margin-top:10px}
+
+  .tally{color:var(--dim);font-size:14px}
+  .tally b{color:var(--txt)}
+  .keys{color:#8397b4;font-size:12px;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div>
+      <h1>現代詩・情感光譜</h1>
+      <div class="sub">把整首詩的情感放到一條軸上——落點在哪裡？是明說還是暗示？往哪個方向走？</div>
+    </div>
+    <div class="modes">
+      <a class="btn sm ghost" href="index.html" style="text-decoration:none">← 回格鬥場</a>
+      <button class="btn sm ghost" id="btnMode">切換：計分模式</button>
+      <span class="tally" id="tally"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="pmeta">
+      <b id="pTitle">—</b>
+      <small><span id="pIdx"></span>　<span id="pSrc"></span></small>
+    </div>
+    <div class="poem" id="poem"></div>
+  </div>
+
+  <div class="card">
+    <div class="axis-ends"><span>← 低沉・憂傷</span><span>平靜</span><span>明亮・喜悅 →</span></div>
+    <div class="axis" id="axis"></div>
+    <p class="posTxt" id="posTxt">① 點軸上一格，放置這首詩的情感落點</p>
+
+    <div class="seg" id="segDot">
+      <label>② 抒情方式</label>
+      <button data-v="hollow">空心點｜含蓄暗示</button>
+      <button data-v="solid">實心點｜直抒胸臆</button>
+    </div>
+    <div class="seg" id="segDir">
+      <label>③ 情感流向</label>
+      <button data-v="left">← 由揚轉抑</button>
+      <button data-v="right">由抑轉揚 →</button>
+    </div>
+
+    <div class="bar">
+      <button class="btn main" id="btnReveal">公布參考答案</button>
+      <button class="btn ghost" id="btnClear">清除作答</button>
+      <div class="spacer"></div>
+      <button class="btn" id="btnPrev">← 上一首</button>
+      <button class="btn" id="btnNext">下一首 →</button>
+    </div>
+
+    <div class="reveal hide" id="reveal">
+      <div class="marks" id="marks"></div>
+      <div class="explain" id="explain"></div>
+      <div class="askline">討論：有人放在不一樣的位置嗎？請他說說看，是哪一句讓他這樣判斷的。</div>
+    </div>
+
+    <div class="keys">鍵盤：← → 換詩　空白鍵 公布答案　1／2 抒情方式　9／0 情感流向</div>
+  </div>
+
+</div>
+
+<script src="questions.js"></script>
+<script>
+/* ============================================================
+   情感光譜（第三關獨立版）— 題庫共用 questions.js
+   ============================================================ */
+const $ = id => document.getElementById(id);
+const ITEMS = window.POEM_ITEMS || [];
+
+const T = { i: 0, pos: null, dot: null, dir: null, shown: false, scored: true, done: {}, sum: 0, cnt: 0 };
+
+/* ---------- 建立軸 ---------- */
+(function buildAxis() {
+  const axis = $('axis');
+  for (let v = -10; v <= 10; v++) {
+    const t = document.createElement('button');
+    t.className = 'tick'; t.dataset.v = v;
+    if (v % 5 === 0) { const i = document.createElement('i'); i.textContent = v; t.appendChild(i); }
+    t.onclick = () => { if (T.shown) return; T.pos = v; paint(); };
+    axis.appendChild(t);
+  }
+})();
+
+function bindSeg(id, key) {
+  [...$(id).querySelectorAll('button')].forEach(b => {
+    b.onclick = () => {
+      if (T.shown) return;
+      [...$(id).querySelectorAll('button')].forEach(x => x.classList.remove('on'));
+      b.classList.add('on'); T[key] = b.dataset.v; paint();
+    };
+  });
+}
+bindSeg('segDot', 'dot');
+bindSeg('segDir', 'dir');
+
+/* ---------- 載入 ---------- */
+function load(i) {
+  T.i = (i + ITEMS.length) % ITEMS.length;
+  T.pos = null; T.dot = null; T.dir = null; T.shown = false;
+
+  const it = ITEMS[T.i];
+  $('pTitle').textContent = `${it.title}／${it.author}`;
+  $('pIdx').textContent = `第 ${T.i + 1} / ${ITEMS.length} 首`;
+  $('pSrc').textContent = it.source;
+
+  const poem = $('poem'); poem.innerHTML = '';
+  it.rebuild.lines.forEach(L => {
+    const d = document.createElement('div');
+    d.textContent = L.tokens.join('');
+    poem.appendChild(d);
+  });
+
+  $('reveal').classList.add('hide');
+  [...document.querySelectorAll('.seg button')].forEach(b => b.classList.remove('on', 'right', 'wrong'));
+  [...$('axis').children].forEach(t => { t.classList.remove('on', 'solid', 'ans'); t.querySelectorAll('em').forEach(e => e.remove()); });
+  $('btnReveal').disabled = false;
+  $('btnReveal').textContent = '公布參考答案';
+  paint();
+}
+
+function paint() {
+  [...$('axis').children].forEach(t => {
+    const v = +t.dataset.v;
+    t.classList.toggle('on', v === T.pos);
+    t.classList.toggle('solid', T.dot === 'solid');
+  });
+  const p = T.pos;
+  $('posTxt').textContent = p == null
+    ? '① 點軸上一格，放置這首詩的情感落點'
+    : `情感落點：${p > 0 ? '+' + p : p}　${band(p)}`;
+  $('btnReveal').disabled = T.shown || p == null || !T.dot || !T.dir;
+  $('tally').textContent = (T.scored && T.cnt) ? `已作答 ${T.cnt} 首，平均 ${Math.round(T.sum / T.cnt)} / 25 分` : '';
+}
+
+const band = p => p <= -6 ? '（沉痛）' : p < -1 ? '（低落）' : p <= 1 ? '（平靜）' : p < 6 ? '（溫暖）' : '（昂揚）';
+
+/* ---------- 公布 ---------- */
+$('btnReveal').onclick = () => {
+  if (T.shown) return;
+  T.shown = true;
+  const sp = ITEMS[T.i].spectrum;
+  const tol = sp.tol ?? 2;
+  const diff = Math.abs(T.pos - sp.value);
+  const okPos = diff <= tol, okDot = T.dot === sp.dot, okDir = T.dir === sp.dir;
+
+  // 軸上標出參考答案
+  const at = [...$('axis').children].find(t => +t.dataset.v === sp.value);
+  at.classList.add('ans');
+  const tag = document.createElement('em'); tag.textContent = '參考答案';
+  at.appendChild(tag);
+
+  // 選項標紅綠
+  const markSeg = (id, right) => [...$(id).querySelectorAll('button')].forEach(b => {
+    if (b.dataset.v === right) b.classList.add('right');
+    else if (b.classList.contains('on')) b.classList.add('wrong');
+  });
+  markSeg('segDot', sp.dot);
+  markSeg('segDir', sp.dir);
+
+  const score = (okPos ? 15 : (diff <= tol + 2 ? 7 : 0)) + (okDot ? 5 : 0) + (okDir ? 5 : 0);
+  if (T.scored && !T.done[T.i]) { T.done[T.i] = true; T.sum += score; T.cnt++; }
+
+  const m = $('marks'); m.innerHTML = '';
+  const add = (label, val, ok) => {
+    const s = document.createElement('span');
+    s.innerHTML = `${label}：<b>${val}</b> <span class="${ok ? 'ok' : 'bad'}">${ok ? '✓' : '✗'}</span>`;
+    m.appendChild(s);
+  };
+  add('落點', `${sp.value}（你 ${T.pos > 0 ? '+' + T.pos : T.pos}，差 ${diff}）`, okPos);
+  add('抒情方式', sp.dot === 'solid' ? '實心點・直抒胸臆' : '空心點・含蓄暗示', okDot);
+  add('情感流向', sp.dir === 'left' ? '由揚轉抑' : '由抑轉揚', okDir);
+  if (T.scored) {
+    const s = document.createElement('span');
+    s.innerHTML = `本首得分：<b>${score} / 25</b>`;
+    m.appendChild(s);
+  }
+
+  $('explain').textContent = sp.explain;
+  $('reveal').classList.remove('hide');
+  $('btnReveal').disabled = true;
+  $('btnReveal').textContent = '已公布';
+  paint();
+};
+
+/* ---------- 其他控制 ---------- */
+$('btnClear').onclick = () => load(T.i);
+$('btnPrev').onclick = () => load(T.i - 1);
+$('btnNext').onclick = () => load(T.i + 1);
+$('btnMode').onclick = () => {
+  T.scored = !T.scored;
+  $('btnMode').textContent = T.scored ? '切換：計分模式' : '切換：討論模式（不計分）';
+  paint();
+};
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft') { load(T.i - 1); e.preventDefault(); }
+  else if (e.key === 'ArrowRight') { load(T.i + 1); e.preventDefault(); }
+  else if (e.key === ' ') { if (!$('btnReveal').disabled) $('btnReveal').click(); e.preventDefault(); }
+  else if (e.key === '1') $('segDot').querySelector('[data-v=hollow]').click();
+  else if (e.key === '2') $('segDot').querySelector('[data-v=solid]').click();
+  else if (e.key === '9') $('segDir').querySelector('[data-v=left]').click();
+  else if (e.key === '0') $('segDir').querySelector('[data-v=right]').click();
+});
+
+load(0);
+</script>
+</body>
+</html>
