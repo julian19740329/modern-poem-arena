@@ -130,6 +130,21 @@
   .win{color:var(--blue)} .lose{color:var(--dim)}
   ul.rules{margin:6px 0 0;padding-left:20px;color:var(--dim);font-size:14px}
   ul.rules li{margin:3px 0}
+
+  /* ---- QR ---- */
+  .qrcard{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+  .qrcard > img{width:154px;height:154px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:6px}
+  .qrtext{flex:1;min-width:250px}
+  .qrtext b{color:var(--blue-d);font-size:17px}
+  .qrurl{display:inline-block;background:var(--panel2);border:1px solid var(--line);border-radius:8px;
+         padding:5px 9px;font-size:13px;margin:8px 0;word-break:break-all;
+         font-family:ui-monospace,Consolas,monospace;color:var(--blue-d)}
+  .overlay{position:fixed;inset:0;background:#fff;z-index:99;cursor:zoom-out;
+           display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px}
+  .overlay img{width:min(66vh,78vw);height:auto;image-rendering:pixelated}
+  .overlay .ourl{font-size:clamp(16px,2.6vw,28px);font-weight:800;color:var(--blue-d);
+                 text-align:center;word-break:break-all;padding:0 18px;letter-spacing:.5px}
+  .overlay .ohint{color:var(--dim);font-size:14px}
 </style>
 </head>
 <body>
@@ -156,7 +171,27 @@
       </div>
       <div class="sub" style="margin:6px 0 0">情感光譜可獨立使用，適合投影全班一起判讀、討論。</div>
     </div>
+
+    <div class="card qrcard">
+      <img src="qr.svg" alt="遊戲網址 QR Code">
+      <div class="qrtext">
+        <b>學生掃碼，直接進入</b>
+        <div class="sub" style="margin:2px 0 0">用 iPad 或手機相機對準左邊的 QR，不必安裝任何 App。</div>
+        <div class="qrurl" id="qrUrl">https://julian19740329.github.io/modern-poem-arena/</div>
+        <div class="actions">
+          <button class="btn" id="btnQrBig">放大投影</button>
+          <button class="btn ghost" id="btnQrCopy">複製網址</button>
+        </div>
+      </div>
+    </div>
   </section>
+
+  <!-- QR 放大投影 -->
+  <div class="overlay hide" id="qrOverlay">
+    <img src="qr.svg" alt="遊戲網址 QR Code">
+    <div class="ourl">julian19740329.github.io/modern-poem-arena</div>
+    <div class="ohint">點畫面任一處或按 Esc 關閉</div>
+  </div>
 
   <!-- ================= 遊戲畫面 ================= -->
   <section id="screen-game" class="hide">

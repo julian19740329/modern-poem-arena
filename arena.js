@@ -343,6 +343,26 @@ $('btnQuit').onclick = () => show('screen-start');
 $('btnAgain').onclick = () => newGame();
 $('btnHome').onclick = () => show('screen-start');
 
+/* ---------------- QR：放大投影／複製網址 ---------------- */
+const qrOverlay = $('qrOverlay');
+$('btnQrBig').onclick = () => qrOverlay.classList.remove('hide');
+qrOverlay.onclick = () => qrOverlay.classList.add('hide');
+document.addEventListener('keydown', e => { if (e.key === 'Escape') qrOverlay.classList.add('hide'); });
+
+$('btnQrCopy').onclick = async () => {
+  const url = $('qrUrl').textContent.trim();
+  const b = $('btnQrCopy');
+  try {
+    await navigator.clipboard.writeText(url);
+    b.textContent = '已複製 ✓';
+  } catch {
+    const r = document.createRange(); r.selectNodeContents($('qrUrl'));
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    b.textContent = '已選取，請按 Ctrl+C';
+  }
+  setTimeout(() => { b.textContent = '複製網址'; }, 2500);
+};
+
 function finish(win) {
   $('endTitle').textContent = win ? '勝　利' : '落　敗';
   $('endTitle').className = 'endbig ' + (win ? 'win' : 'lose');
